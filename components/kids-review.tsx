@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/discover';
-import { CircleCheck, Loader2, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Loader2, ThumbsDown, ThumbsUp, TriangleAlert } from 'lucide-react';
 import { Button } from './ui/button';
 import { Segmented } from './ui/segmented';
 
@@ -64,17 +64,12 @@ const EMPTY = {
   rejected: 'No films have more rejections than approvals.',
   approved: 'No films have been approved for Kids yet.',
 };
-const input = 'min-h-11 min-w-48 flex-1 rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-600 dark:bg-slate-900';
 
 export function KidsReview() {
   const [tab, setTab] = useState<'pending' | 'rejected' | 'approved'>('pending');
   const [movies, setMovies] = useState<ReviewMovie[]>([]);
   const [offset, setOffset] = useState(0);
   const [more, setMore] = useState(false);
-  const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [signedIn, setSignedIn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
@@ -91,38 +86,6 @@ export function KidsReview() {
   }, []);
 
   useEffect(() => {
-    if (!supabase) return;
-    let active = true;
-
-    // Handle PKCE code exchange if redirected from magic link
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get('code');
-    if (code) {
-      setBusy(true);
-      supabase.auth.exchangeCodeForSession(code).then(({ data, error }) => {
-        if (!active) return;
-        setBusy(false);
-        if (error) {
-          setMessage(`Sign-in link error: ${error.message}`);
-        } else if (data.session) {
-          setSignedIn(true);
-          setMessage('Signed in successfully!');
-          const url = new URL(window.location.href);
-          url.searchParams.delete('code');
-          window.history.replaceState(null, '', url);
-        }
-      });
-    }
-
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (active && error) setMessage(error.message);
-      if (active) setSignedIn(!!data.session);
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(!!session));
-    return () => { active = false; data.subscription.unsubscribe(); };
-  }, []);
-
-  useEffect(() => {
     let active = true;
     if (!supabase) return;
     setMovies([]); setMore(false); setLoading(true);
@@ -135,52 +98,18 @@ export function KidsReview() {
         setMovies(rows.slice(0, PAGE_SIZE)); setMore(rows.length > PAGE_SIZE);
       });
     return () => { active = false; };
-  }, [tab, offset, signedIn]);
-
-  const sendLink = async () => {
-    if (!supabase) return;
-    setBusy(true); setMessage(null);
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email: email.trim(), options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}?review=kids` },
-      });
-      if (error) {
-        if (error.message?.includes('confirmation email') || (error as any).status === 500) {
-          throw new Error('Supabase email service failed to send the email (500). Please ensure Custom SMTP is enabled and configured in your Supabase Dashboard (Authentication -> Email Settings / SMTP).');
-        }
-        throw error;
-      }
-      setOtpSent(true);
-      setMessage('Check your email for a sign-in link or verification code. You can enter the code below or click the link.');
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Could not send the sign-in link.');
-    } finally { setBusy(false); }
-  };
-
-  const verifyCode = async () => {
-    if (!supabase || !otp.trim() || !email.trim()) return;
-    setBusy(true); setMessage(null);
-    try {
-      const { data, error } = await supabase.auth.verifyOtp({
-        email: email.trim(), token: otp.trim(), type: 'email',
-      });
-      if (error) throw error;
-      if (data.session) {
-        setSignedIn(true);
-        setOtpSent(false);
-        setOtp('');
-        setMessage('Signed in successfully!');
-      }
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Invalid code.');
-    } finally { setBusy(false); }
-  };
+  }, [tab, offset]);
 
   const vote = async (id: number, approved: boolean) => {
     if (!supabase) return;
-    if (!signedIn) { setMessage('Sign in with a verified email before voting.'); return; }
     setBusy(true); setMessage(null);
     try {
+      // One vote per film per browser: a silent guest session stands in for an account.
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        const { error: authError } = await supabase.auth.signInAnonymously();
+        if (authError) throw authError;
+      }
       const { error } = await supabase.rpc('vote_kids_movie', { p_movie_id: id, p_approved: approved });
       if (error) throw error;
       await load(tab, offset);
@@ -190,46 +119,21 @@ export function KidsReview() {
   };
 
   if (!supabase) return <p className="text-sm text-slate-600 dark:text-slate-300">Community reviews require a connected Supabase project.</p>;
-  const client = supabase;
   return (
     <section className="space-y-5">
       <div>
         <h2 className="font-display text-2xl font-bold">Community review</h2>
         <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-          Only vote after watching the film. Community votes are not professional age ratings. A minimum number of approvals and an approval majority are required for Kids.
+          Community votes are not professional age ratings. A minimum number of approvals and an approval majority are required for Kids.
           A film can move between categories as votes change.
         </p>
       </div>
-      {signedIn ? (
-        <div className="flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white py-2 pl-4 pr-2 dark:border-slate-700 dark:bg-slate-900">
-          <span className="flex items-center gap-2 text-sm font-medium"><CircleCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden />Signed in. You can vote.</span>
-          <Button variant="ghost" disabled={busy} onClick={async () => {
-            const { error } = await client.auth.signOut();
-            if (error) setMessage(error.message);
-          }}>Sign out</Button>
-        </div>
-      ) : (
-        <div className="max-w-xl space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
-          <div>
-            <h3 className="font-display text-base font-bold">Sign in to vote</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Browsing is open to everyone. Voting needs a verified email: we send a sign-in link and code.</p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <label className="sr-only" htmlFor="review-email">Email for voting</label>
-            <input id="review-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com" className={input} />
-            <Button className="grow sm:grow-0" disabled={busy || !email.trim()} onClick={sendLink}>{otpSent ? 'Resend link / code' : 'Send sign-in link / code'}</Button>
-          </div>
-          {otpSent && (
-            <div className="flex flex-wrap gap-2">
-              <label className="sr-only" htmlFor="review-otp">Verification code</label>
-              <input id="review-otp" type="text" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)}
-                placeholder="6-8 digit code from email" className={input} />
-              <Button className="grow sm:grow-0" disabled={busy || !otp.trim()} onClick={verifyCode}>Verify code</Button>
-            </div>
-          )}
-        </div>
-      )}
+      <div className="flex max-w-xl gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
+        <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+        <p>
+          <span className="font-semibold">Only review films you have watched.</span> Parents rely on these votes, so please take care and be considerate when you vote.
+        </p>
+      </div>
       {message && <p role="status" className="max-w-xl rounded-xl bg-slate-100 p-3 text-sm dark:bg-slate-800">{message}</p>}
       <Segmented label="Kids reviews" className="max-w-xl" items={TABS} value={tab} disabled={busy}
         onChange={(v) => { setTab(v); setOffset(0); }} />

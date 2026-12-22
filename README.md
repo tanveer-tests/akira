@@ -29,7 +29,7 @@ Every card shows the film's original language and country. For non-English films
 ## Search any film
 Tap the 🔍 button. Results from our catalogue come first. If a film isn't there, choose **Search TMDB** then **Review with AI**. A single AI pass adds it to Adults; Kids-eligible films need community approval before appearing in Kids. Ratings are unverified: preview films yourself.
 
-Open **Review** or **Kids reviews** in search to vote on films you have watched. An email-verified account is needed only for voting, not browsing. Currently a film needs at least five approvals and more approvals than rejections to appear in Kids. Films with more rejections have a separate tab and can still be voted on; their status may change as votes arrive. These votes are not professional age ratings.
+Open **Review** or **Kids reviews** in search to vote on films you have watched. No sign-in is needed: each browser gets one vote per film. Currently a film needs at least five approvals and more approvals than rejections to appear in Kids. Films with more rejections have a separate tab and can still be voted on; their status may change as votes arrive. These votes are not professional age ratings.
 
 ## Layout and dark mode
 - Top right: the grid/list button switches between **detailed cards** and a **compact poster grid** (3 per row on phones, up to 6 on desktop). Tap a poster to see its full card. The dot on a poster shows the film's highest content level (green → red).
@@ -43,7 +43,7 @@ Romance/nudity: none · kissing · suggestive · nudity. Mature themes: none · 
 Try adding another streaming app, loosening one slider or value, renting/buying from your usual store, or borrowing it free through your library (Libby, Kanopy, Hoopla). Not every film is available in every country.
 
 ## Good to know
-- **Free browsing, no account.** Your choices are saved only on your phone. Voting requires an email-verified account.
+- **Free browsing, no account.** Your choices are saved only on your phone. Voting needs no account either.
 - **Install it**: Share/⋮ menu → *Add to Home Screen*.
 - Ratings come from curated data and AI-assisted tagging and can be imperfect. Preview anything for sensitive kids, and tell us about mistakes.
 - Movie data and streaming availability: TMDB / JustWatch.
