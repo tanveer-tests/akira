@@ -21,9 +21,9 @@ Every card shows the film's original language and country. For non-English films
 3. **Read the card, then tap Watch.**
 
 ## Reading a movie card
-- ✨ **Why watch**: two spoiler-free sentences on the positive takeaway.
-- ⚠️ **What to know**: the specific things that may bother your child, with colour-coded flags (green none → red strongest).
-- Purple tags show the values the film nurtures. "Ages N+" is a guide, not a rule: you know your child best.
+- **Why watch**: two spoiler-free sentences on the positive takeaway.
+- **What to know**: the specific things that may bother your child, with a coloured dot per content level (green none → red strongest).
+- **Values** (or **Themes** for Adults) lists what the film nurtures. "Ages N+" is a guide, not a rule: you know your child best.
 - **Watch on …** opens the film's page for the country shown; it may not be available where you live.
 
 ## Search any film

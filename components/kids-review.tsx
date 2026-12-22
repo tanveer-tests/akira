@@ -1,7 +1,9 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/discover';
+import { CircleCheck, Loader2, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { Button } from './ui/button';
+import { Segmented } from './ui/segmented';
 
 type ReviewMovie = {
   id: number; tmdb_id: number; title: string; release_year: number | null;
@@ -14,8 +16,8 @@ const PAGE_SIZE = 30;
 function ReviewMovieItem({ m, busy, vote }: { m: ReviewMovie; busy: boolean; vote: (id: number, approved: boolean) => void }) {
   const [imgOk, setImgOk] = useState(true);
   return (
-    <li className="flex gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 shadow-sm">
-      <div className="h-32 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-200 dark:bg-slate-700">
+    <li className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900">
+      <div className="aspect-[2/3] w-24 shrink-0 self-start overflow-hidden rounded-xl bg-slate-200 shadow-md shadow-slate-900/10 dark:bg-slate-700">
         {imgOk && m.poster_path ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -31,21 +33,38 @@ function ReviewMovieItem({ m, busy, vote }: { m: ReviewMovie; busy: boolean; vot
           </div>
         )}
       </div>
-      <div className="min-w-0 flex-1">
-        <p className="font-display text-base font-bold">{m.title} {m.release_year && `(${m.release_year})`}</p>
-        <p className="text-sm text-slate-600 dark:text-slate-300">{m.advisory ?? 'No advisory available.'}</p>
-        <a className="text-sm underline text-brand-700 dark:text-brand-300" href={`https://www.themoviedb.org/movie/${m.tmdb_id}`}
-          target="_blank" rel="noopener noreferrer">Film details and where to watch</a>
-        <p className="my-2 text-sm text-slate-600 dark:text-slate-400">{m.approvals} approve · {m.rejections} reject
-          {m.my_vote !== null && ` · Your vote: ${m.my_vote ? 'approve' : 'reject'}`}</p>
+      <div className="min-w-0 flex-1 space-y-2">
+        <div>
+          <p className="font-display text-lg font-bold leading-tight">
+            {m.title} {m.release_year && <span className="font-sans text-sm font-normal tabular-nums text-slate-500 dark:text-slate-400">{m.release_year}</span>}
+          </p>
+          <a className="text-sm text-brand-700 underline dark:text-brand-500" href={`https://www.themoviedb.org/movie/${m.tmdb_id}`}
+            target="_blank" rel="noopener noreferrer">Film details and where to watch</a>
+        </div>
+        <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">{m.advisory ?? 'No advisory available.'}</p>
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs tabular-nums text-slate-600 dark:text-slate-300">
+          <span className="flex items-center gap-1"><ThumbsUp className="h-3.5 w-3.5" aria-hidden />{m.approvals} approve</span>
+          <span className="flex items-center gap-1"><ThumbsDown className="h-3.5 w-3.5" aria-hidden />{m.rejections} reject</span>
+          {m.my_vote !== null && <span className="font-semibold text-brand-700 dark:text-brand-500">Your vote: {m.my_vote ? 'approve' : 'reject'}</span>}
+        </p>
         <div className="flex flex-wrap gap-2">
-          <Button disabled={busy} onClick={() => vote(m.id, true)}>Approve for Kids</Button>
-          <Button variant="outline" disabled={busy} onClick={() => vote(m.id, false)}>Not suitable</Button>
+          <Button disabled={busy} aria-pressed={m.my_vote === true} onClick={() => vote(m.id, true)}>Approve for Kids</Button>
+          <Button variant="outline" disabled={busy} aria-pressed={m.my_vote === false} onClick={() => vote(m.id, false)}>Not suitable</Button>
         </div>
       </div>
     </li>
   );
 }
+
+const TABS = [
+  { id: 'pending', label: 'Awaiting votes' }, { id: 'rejected', label: 'More rejections' }, { id: 'approved', label: 'Approved' },
+] as const;
+const EMPTY = {
+  pending: 'No films are waiting for votes right now.',
+  rejected: 'No films have more rejections than approvals.',
+  approved: 'No films have been approved for Kids yet.',
+};
+const input = 'min-h-11 min-w-48 flex-1 rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-600 dark:bg-slate-900';
 
 export function KidsReview() {
   const [tab, setTab] = useState<'pending' | 'rejected' | 'approved'>('pending');
@@ -170,59 +189,66 @@ export function KidsReview() {
     } finally { setBusy(false); }
   };
 
-  if (!supabase) return <p className="text-sm">Community reviews require a connected Supabase project.</p>;
+  if (!supabase) return <p className="text-sm text-slate-600 dark:text-slate-300">Community reviews require a connected Supabase project.</p>;
   const client = supabase;
   return (
-    <section className="space-y-4">
-      <p className="text-sm text-slate-600 dark:text-slate-300">
-        Only vote after watching the film. Community votes are not professional age ratings. A minimum number of approvals and an approval majority are required for Kids.
-        A film can move between categories as votes change.
-      </p>
+    <section className="space-y-5">
+      <div>
+        <h2 className="font-display text-2xl font-bold">Community review</h2>
+        <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+          Only vote after watching the film. Community votes are not professional age ratings. A minimum number of approvals and an approval majority are required for Kids.
+          A film can move between categories as votes change.
+        </p>
+      </div>
       {signedIn ? (
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">Signed in</span>
-          <Button variant="outline" disabled={busy} onClick={async () => {
+        <div className="flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white py-2 pl-4 pr-2 dark:border-slate-700 dark:bg-slate-900">
+          <span className="flex items-center gap-2 text-sm font-medium"><CircleCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden />Signed in. You can vote.</span>
+          <Button variant="ghost" disabled={busy} onClick={async () => {
             const { error } = await client.auth.signOut();
             if (error) setMessage(error.message);
           }}>Sign out</Button>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="max-w-xl space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+          <div>
+            <h3 className="font-display text-base font-bold">Sign in to vote</h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Browsing is open to everyone. Voting needs a verified email: we send a sign-in link and code.</p>
+          </div>
           <div className="flex flex-wrap gap-2">
             <label className="sr-only" htmlFor="review-email">Email for voting</label>
             <input id="review-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email for voting" className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-600 dark:bg-slate-900" />
-            <Button disabled={busy || !email.trim()} onClick={sendLink}>Send sign-in link / code</Button>
+              placeholder="you@example.com" className={input} />
+            <Button className="grow sm:grow-0" disabled={busy || !email.trim()} onClick={sendLink}>{otpSent ? 'Resend link / code' : 'Send sign-in link / code'}</Button>
           </div>
           {otpSent && (
             <div className="flex flex-wrap gap-2">
               <label className="sr-only" htmlFor="review-otp">Verification code</label>
-              <input id="review-otp" type="text" value={otp} onChange={(e) => setOtp(e.target.value)}
-                placeholder="Enter 6-8 digit code from email" className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-600 dark:bg-slate-900" />
-              <Button disabled={busy || !otp.trim()} onClick={verifyCode}>Verify code</Button>
+              <input id="review-otp" type="text" inputMode="numeric" autoComplete="one-time-code" value={otp} onChange={(e) => setOtp(e.target.value)}
+                placeholder="6-8 digit code from email" className={input} />
+              <Button className="grow sm:grow-0" disabled={busy || !otp.trim()} onClick={verifyCode}>Verify code</Button>
             </div>
           )}
         </div>
       )}
-      {message && <p role="status" className="text-sm">{message}</p>}
-      <div role="tablist" aria-label="Kids reviews" className="flex gap-2">
-        {(['pending', 'rejected', 'approved'] as const).map((value) => (
-          <Button key={value} variant={tab === value ? 'primary' : 'outline'} role="tab" aria-selected={tab === value} disabled={busy}
-            onClick={() => { setTab(value); setOffset(0); }}>
-            {value === 'pending' ? 'Awaiting votes' : value === 'rejected' ? 'More rejections' : 'Approved'}
-          </Button>
-        ))}
-      </div>
-      {loading ? <p className="text-sm">Loading reviews…</p> : movies.length === 0 && <p className="text-sm">No films in this category.</p>}
-      <ul className="space-y-3">
+      {message && <p role="status" className="max-w-xl rounded-xl bg-slate-100 p-3 text-sm dark:bg-slate-800">{message}</p>}
+      <Segmented label="Kids reviews" className="max-w-xl" items={TABS} value={tab} disabled={busy}
+        onChange={(v) => { setTab(v); setOffset(0); }} />
+      {loading ? (
+        <p className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400"><Loader2 className="h-4 w-4 animate-spin" aria-hidden />Loading reviews…</p>
+      ) : movies.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500 dark:border-slate-600 dark:text-slate-400">{EMPTY[tab]}</p>
+      )}
+      <ul className="grid gap-3 lg:grid-cols-2">
         {movies.map((m) => (
           <ReviewMovieItem key={m.id} m={m} busy={busy} vote={vote} />
         ))}
       </ul>
-      <div className="flex gap-2">
-        <Button variant="outline" disabled={offset === 0 || busy} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>Previous</Button>
-        <Button variant="outline" disabled={!more || busy} onClick={() => setOffset(offset + PAGE_SIZE)}>Next</Button>
-      </div>
+      {(offset > 0 || more) && (
+        <div className="flex gap-2">
+          <Button variant="outline" disabled={offset === 0 || busy} onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}>Previous</Button>
+          <Button variant="outline" disabled={!more || busy} onClick={() => setOffset(offset + PAGE_SIZE)}>Next</Button>
+        </div>
+      )}
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { SlidersHorizontal, Loader2, SearchX, LayoutGrid, List, Search, Baby, Clapperboard, ListChecks, Sprout, FlaskConical, Mountain, Film, Globe, Hourglass, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Segmented } from '@/components/ui/segmented';
 import { FilterDrawer } from '@/components/filter-drawer';
 import { MovieCard } from '@/components/movie-card';
 import { MovieTile } from '@/components/movie-tile';
@@ -21,7 +22,9 @@ const VIEW_KEY = 'akira:view';
 const SearchPanel = dynamic(() => import('@/components/search-panel').then((m) => m.SearchPanel));
 const KidsReview = dynamic(() => import('@/components/kids-review').then((m) => m.KidsReview));
 const WRAP = 'mx-auto max-w-xl md:max-w-5xl lg:max-w-7xl';
-const TABS: [Audience | 'review', string, LucideIcon][] = [['kids', 'Kids', Baby], ['adults', 'Adults', Clapperboard], ['review', 'Review', ListChecks]];
+const TABS: { id: Audience | 'review'; label: string; icon: LucideIcon }[] = [
+  { id: 'kids', label: 'Kids', icon: Baby }, { id: 'adults', label: 'Adults', icon: Clapperboard }, { id: 'review', label: 'Review', icon: ListChecks },
+];
 const PRESET_ICONS: Record<string, LucideIcon> = { gentle: Sprout, stem: FlaskConical, bio: Mountain, bw: Film, world: Globe, golden: Hourglass };
 const iconBtn = 'flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
 
@@ -126,16 +129,8 @@ export default function Home() {
             <ThemeToggle />
           </div>
         </div>
-        <div role="tablist" aria-label="Audience" className="mt-3 grid grid-cols-3 rounded-full bg-slate-100 p-1 dark:bg-slate-800 md:max-w-md">
-          {TABS.map(([id, label, Icon]) => (
-            <button key={id} role="tab" aria-selected={id === 'review' ? reviewing : !reviewing && audience === id}
-              onClick={() => { if (id === 'review') setReviewing(true); else { setReviewing(false); switchAudience(id); } }}
-              className={cn('flex min-h-10 items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors',
-                (id === 'review' ? reviewing : !reviewing && audience === id) ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-brand-100' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white')}>
-              <Icon className="h-4 w-4" aria-hidden />{label}
-            </button>
-          ))}
-        </div>
+        <Segmented label="Audience" className="mt-3 md:max-w-md" items={TABS} value={reviewing ? 'review' : audience}
+          onChange={(id) => { if (id === 'review') setReviewing(true); else { setReviewing(false); switchAudience(id); } }} />
         {!reviewing && <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
           {PRESETS[audience].map((p) => { const Icon = PRESET_ICONS[p.id]; return (
             <button key={p.id} onClick={() => applyPreset(p.id)} aria-pressed={filters.preset === p.id}

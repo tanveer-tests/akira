@@ -1,13 +1,12 @@
 'use client';
 import { useState } from 'react';
 import { Sheet } from './ui/sheet';
-import { MovieCard } from './movie-card';
+import { MovieCard, SEV_DOT } from './movie-card';
 import { dedupeProviders, langName } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import type { MovieResult } from '@/lib/types';
 
 const worst = (m: MovieResult) => Math.max(m.violence, m.scariness, m.language, m.sexual_content, m.mature_themes, m.lgbtq_themes);
-const DOT = ['bg-emerald-500', 'bg-lime-500', 'bg-amber-500', 'bg-rose-500'];
 
 /** Compact poster tile; tap opens the full card in a sheet. */
 export function MovieTile({ m }: { m: MovieResult }) {
@@ -25,7 +24,7 @@ export function MovieTile({ m }: { m: MovieResult }) {
           ) : (
             <div className="flex h-full items-center justify-center p-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">{m.title}</div>
           )}
-          <span className={cn('absolute right-1.5 top-1.5 h-3 w-3 rounded-full ring-2 ring-white dark:ring-slate-900', DOT[worst(m)])} title="Highest content level" />
+          <span className={cn('absolute right-1.5 top-1.5 h-3 w-3 rounded-full ring-2 ring-white dark:ring-slate-900', SEV_DOT[worst(m)])} title="Highest content level" />
         </div>
         <p className="mt-1.5 line-clamp-2 text-xs font-semibold leading-tight group-hover:text-brand-700 dark:group-hover:text-brand-500">{m.title}</p>
         <p className="text-[11px] text-slate-500 dark:text-slate-400">

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { LayoutGrid, List, Loader2, Search, X } from 'lucide-react';
 import { Button } from './ui/button';
+import { Segmented } from './ui/segmented';
 import { MovieCard } from './movie-card';
 import { MovieTile } from './movie-tile';
 import { KidsReview } from './kids-review';
@@ -73,10 +74,8 @@ export function SearchPanel({
         </div>
 
         {error && <p className="mb-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800 dark:bg-rose-900/20 dark:text-rose-200">{error}</p>}
-        <div role="tablist" aria-label="Search and community review" className="my-4 flex gap-2">
-          <Button role="tab" aria-selected={tab === 'search'} variant={tab === 'search' ? 'primary' : 'outline'} onClick={() => setTab('search')}>Search</Button>
-          <Button role="tab" aria-selected={tab === 'review'} variant={tab === 'review' ? 'primary' : 'outline'} onClick={() => setTab('review')}>Kids reviews</Button>
-        </div>
+        <Segmented label="Search and community review" className="my-4 max-w-xs" value={tab} onChange={setTab}
+          items={[{ id: 'search', label: 'Search' }, { id: 'review', label: 'Kids reviews' }]} />
         {tab === 'review' ? <KidsReview /> : <>
 
         {library && (
