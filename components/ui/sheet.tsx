@@ -9,17 +9,17 @@ export function Sheet({ open, onOpenChange, title, children, footer }: {
   return (
     <D.Root open={open} onOpenChange={onOpenChange}>
       <D.Portal>
-        <D.Overlay className="fixed inset-0 z-40 bg-black/40" />
+        <D.Overlay className="scrim fixed inset-0 z-40 bg-slate-950/50" />
         <D.Content
           aria-describedby={undefined}
-          className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90dvh] max-w-xl flex-col rounded-t-3xl bg-white dark:bg-slate-900 shadow-2xl"
+          className="sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90dvh] max-w-xl flex-col rounded-t-3xl bg-white dark:bg-slate-900 shadow-2xl"
         >
-          <div className="flex items-center justify-between border-b dark:border-slate-700 px-5 py-4">
-            <D.Title className="text-lg font-bold">{title}</D.Title>
-            <D.Close className="rounded-full p-2 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close"><X className="h-5 w-5" /></D.Close>
+          <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3 dark:border-slate-700">
+            <D.Title className="font-display text-xl font-bold">{title}</D.Title>
+            <D.Close className="flex h-10 w-10 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white" aria-label="Close"><X className="h-5 w-5" /></D.Close>
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
-          {footer && <div className="border-t dark:border-slate-700 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
+          {footer && <div className="border-t border-slate-200 dark:border-slate-700 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">{footer}</div>}
         </D.Content>
       </D.Portal>
     </D.Root>

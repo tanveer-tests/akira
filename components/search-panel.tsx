@@ -54,12 +54,12 @@ export function SearchPanel({
     });
 
   return (
-    <div role="dialog" aria-label="Search films" className="fixed inset-0 z-50 overflow-y-auto bg-white dark:bg-slate-950">
+    <div role="dialog" aria-modal="true" aria-label="Search films" onKeyDown={(e) => e.key === 'Escape' && onClose()} className="fixed inset-0 z-50 overflow-y-auto bg-white dark:bg-slate-950">
       <div className="mx-auto max-w-xl px-4 pb-16 pt-4 md:max-w-5xl md:px-6">
         <div className="sticky top-0 z-10 flex items-center gap-2 bg-white pb-3 dark:bg-slate-950">
-          <Search className="h-5 w-5 text-slate-400" />
-          <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search any film…"
-            className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-transparent px-3 dark:border-slate-600" />
+          <Search className="h-5 w-5 text-slate-400" aria-hidden />
+          <input autoFocus type="search" aria-label="Search any film" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search any film…"
+            className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-600 dark:bg-slate-900" />
           <button
             aria-label={view === 'grid' ? 'Show detailed cards' : 'Show compact poster grid'}
             className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
@@ -90,7 +90,7 @@ export function SearchPanel({
                 {library.map((m) => <MovieCard key={m.id} m={m} />)}
               </div>
             )}
-            {library.length === 0 && <p className="py-4 text-center text-sm text-slate-500">No match in our catalogue yet.</p>}
+            {library.length === 0 && <p className="py-4 text-center text-sm text-slate-500 dark:text-slate-400">No match in our catalogue yet.</p>}
             {!usingMock && (
               <div className="py-4 text-center">
                 <Button variant="outline" disabled={busy === 'tmdb'} onClick={() => run('tmdb', () => searchTmdb(q), setCandidates)}>
@@ -103,24 +103,24 @@ export function SearchPanel({
 
         {candidates && (
           <ul className="space-y-2">
-            {candidates.every((c) => c.ready) && <li className="text-center text-sm text-slate-500">No new titles to review.</li>}
+            {candidates.every((c) => c.ready) && <li className="text-center text-sm text-slate-500 dark:text-slate-400">No new titles to review.</li>}
             {candidates.filter((c) => !c.ready).map((c) => (
               <li key={c.tmdb_id} className="flex gap-3 rounded-xl border border-slate-200 p-2 dark:border-slate-700">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {c.poster_path && <img src={`https://image.tmdb.org/t/p/w92${c.poster_path}`} alt="" className="h-20 w-14 rounded object-cover" />}
                 <div className="min-w-0 flex-1">
-                  <p className="font-bold">{c.title} <span className="font-normal text-slate-500">{c.year}</span></p>
-                  <p className="line-clamp-2 text-xs text-slate-500">{c.overview}</p>
+                  <p className="font-bold">{c.title} <span className="font-normal text-slate-500 dark:text-slate-400">{c.year}</span></p>
+                  <p className="line-clamp-2 text-xs text-slate-500 dark:text-slate-400">{c.overview}</p>
                 </div>
                 <Button disabled={busy !== null} onClick={() => add(c)}>
                   {busy === c.tmdb_id ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Review with AI'}
                 </Button>
               </li>
             ))}
-            {busy !== null && typeof busy === 'number' && <li className="text-center text-xs text-slate-500">Reviewing… this can take up to a minute.</li>}
+            {busy !== null && typeof busy === 'number' && <li className="text-center text-xs text-slate-500 dark:text-slate-400">Reviewing… this can take up to a minute.</li>}
           </ul>
         )}
-        <p className="pt-6 text-center text-[11px] text-slate-400">Films you add appear in Adults after AI tagging. Kids-eligible films require community approval.</p>
+        <p className="pt-6 text-center text-[11px] text-slate-500 dark:text-slate-400">Films you add appear in Adults after AI tagging. Kids-eligible films require community approval.</p>
         </>}
       </div>
     </div>
