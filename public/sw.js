@@ -5,7 +5,9 @@ self.addEventListener('activate', (e) =>
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))),
 );
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  // /sb/* is the live Supabase proxy: never cache API responses.
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/sb/')) return;
   e.respondWith(
     fetch(e.request)
       .then((r) => {

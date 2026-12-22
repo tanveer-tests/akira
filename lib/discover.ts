@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { fallbackFetch } from './fallback-fetch';
 import seed from '@/data/seed.json';
 import { ERAS, dedupeProviders, getOttWatchUrl } from './constants';
 import type { Filters, MovieResult } from './types';
@@ -8,7 +9,9 @@ const eraOf = (id: string | null) => ERAS.find((e) => e.id === id);
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 export const usingMock = !url || !anon;
-export const supabase = usingMock ? null : createClient(url!, anon!);
+export const supabase = usingMock ? null : createClient(url!, anon!, {
+  global: typeof window === 'undefined' ? {} : { fetch: fallbackFetch(url!, `${location.origin}/sb`, fetch, sessionStorage) },
+});
 
 /** One RPC per search when Supabase is configured; otherwise filters bundled seed data locally. */
 export const PAGE_SIZE = 48;
