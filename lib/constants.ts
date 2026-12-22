@@ -226,27 +226,27 @@ export const freshFilters = (audience: Audience, country: string, providers = pr
   ...DEFAULT_FILTERS, audience, country, providers,
 });
 
-export type Preset = { id: string; label: string; sub: string; emoji: string; apply: Partial<Filters> };
+export type Preset = { id: string; label: string; sub: string; apply: Partial<Filters> };
 
 export const PRESETS: Record<Audience, Preset[]> = {
   kids: [
     {
-      id: 'gentle', label: 'Gentle & Curious', sub: 'Ages 3-6', emoji: '🧸',
+      id: 'gentle', label: 'Gentle & Curious', sub: 'Ages 3-6',
       apply: { limits: { violence: 1, scariness: 1, language: 0, sexual_content: 0, mature_themes: 1, lgbtq_themes: 3 }, values: ['empathy', 'creativity', 'environment'], valuesMode: 'any', maxAge: 6 },
     },
     {
-      id: 'stem', label: 'Science & Problem Solving', sub: 'Ages 7-10', emoji: '🔬',
+      id: 'stem', label: 'Science & Problem Solving', sub: 'Ages 7-10',
       apply: { limits: { violence: 2, scariness: 2, language: 1, sexual_content: 0, mature_themes: 2, lgbtq_themes: 3 }, values: ['stem', 'problem_solving'], valuesMode: 'any', maxAge: 10 },
     },
     {
-      id: 'bio', label: 'Inspiring Stories', sub: 'Teens', emoji: '🌟',
+      id: 'bio', label: 'Inspiring Stories', sub: 'Teens',
       apply: { limits: { violence: 2, scariness: 2, language: 2, sexual_content: 1, mature_themes: 3, lgbtq_themes: 3 }, values: ['resilience', 'teamwork'], valuesMode: 'any', maxAge: 16 },
     },
   ],
   adults: [
-    { id: 'bw', label: 'Black & White Classics', sub: 'Timeless', emoji: '🎞️', apply: { bwOnly: true } },
-    { id: 'world', label: 'World Cinema', sub: 'Beyond English', emoji: '🌍', apply: { skipEnglish: true } },
-    { id: 'golden', label: 'Golden Age', sub: '1946-1969', emoji: '🕰️', apply: { era: 'golden' } },
+    { id: 'bw', label: 'Black & White Classics', sub: 'Timeless', apply: { bwOnly: true } },
+    { id: 'world', label: 'World Cinema', sub: 'Beyond English', apply: { skipEnglish: true } },
+    { id: 'golden', label: 'Golden Age', sub: '1946-1969', apply: { era: 'golden' } },
   ],
 };
 

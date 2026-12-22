@@ -1,12 +1,11 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { SlidersHorizontal, Loader2, SearchX, LayoutGrid, List, Search } from 'lucide-react';
-import { SearchPanel } from '@/components/search-panel';
+import dynamic from 'next/dynamic';
+import { SlidersHorizontal, Loader2, SearchX, LayoutGrid, List, Search, Baby, Clapperboard, ListChecks, Sprout, FlaskConical, Mountain, Film, Globe, Hourglass, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FilterDrawer } from '@/components/filter-drawer';
 import { MovieCard } from '@/components/movie-card';
 import { MovieTile } from '@/components/movie-tile';
-import { KidsReview } from '@/components/kids-review';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { PRESETS, detectCountry, freshFilters } from '@/lib/constants';
 import { discover, usingMock, PAGE_SIZE } from '@/lib/discover';
@@ -18,6 +17,13 @@ const KEY = 'akira:state:v2';
 interface State { audience: Audience; kids: Filters; adults: Filters }
 const initial = (country = 'IN'): State => ({ audience: 'kids', kids: freshFilters('kids', country), adults: freshFilters('adults', country) });
 const VIEW_KEY = 'akira:view';
+// Search and community review are opened on demand: keep them out of the first load.
+const SearchPanel = dynamic(() => import('@/components/search-panel').then((m) => m.SearchPanel));
+const KidsReview = dynamic(() => import('@/components/kids-review').then((m) => m.KidsReview));
+const WRAP = 'mx-auto max-w-xl md:max-w-5xl lg:max-w-7xl';
+const TABS: [Audience | 'review', string, LucideIcon][] = [['kids', 'Kids', Baby], ['adults', 'Adults', Clapperboard], ['review', 'Review', ListChecks]];
+const PRESET_ICONS: Record<string, LucideIcon> = { gentle: Sprout, stem: FlaskConical, bio: Mountain, bw: Film, world: Globe, golden: Hourglass };
+const iconBtn = 'flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
 
 export default function Home() {
   const [state, setState] = useState<State>(initial());
@@ -98,20 +104,21 @@ export default function Home() {
   const switchAudience = (a: Audience) => { setMovies(null); setState((st) => ({ ...st, audience: a })); };
 
   return (
-    <main className="mx-auto min-h-dvh max-w-xl pb-28 md:max-w-5xl lg:max-w-7xl">
-      <header className="sticky top-0 z-30 border-b dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 px-4 pb-3 pt-4 backdrop-blur md:px-6">
-        <div className="flex items-start justify-between">
+    <main className="min-h-dvh pb-28">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+       <div className={cn(WRAP, 'px-4 pb-3 pt-4 md:px-6')}>
+        <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-extrabold text-brand-700 dark:text-brand-500">Akira ✨</h1>
-            <p className="text-xs text-slate-500">{audience === 'kids' ? 'Pick a vibe. Watch in under a minute.' : 'Explore cinema from every country, era and language.'}</p>
+            <h1 className="font-display text-[1.75rem] font-bold leading-none tracking-tight text-brand-700 dark:text-brand-500">Akira</h1>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{audience === 'kids' ? 'Pick a vibe. Watch in under a minute.' : 'Explore cinema from every country, era and language.'}</p>
           </div>
           <div className="flex items-center gap-1">
-            <button aria-label="Search films" className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800" onClick={() => setSearching(true)}>
+            <button aria-label="Search films" className={iconBtn} onClick={() => setSearching(true)}>
               <Search className="h-5 w-5" />
             </button>
             <button
               aria-label={view === 'grid' ? 'Show detailed cards' : 'Show compact poster grid'}
-              className="flex h-10 w-10 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800"
+              className={iconBtn}
               onClick={() => { const v = view === 'grid' ? 'detail' : 'grid'; setView(v); localStorage.setItem(VIEW_KEY, v); }}
             >
               {view === 'grid' ? <List className="h-5 w-5" /> : <LayoutGrid className="h-5 w-5" />}
@@ -120,39 +127,43 @@ export default function Home() {
           </div>
         </div>
         <div role="tablist" aria-label="Audience" className="mt-3 grid grid-cols-3 rounded-full bg-slate-100 p-1 dark:bg-slate-800 md:max-w-md">
-          {([['kids', '🧒 Kids'], ['adults', '🎬 Adults'], ['review', '🔍 Review']] as const).map(([id, label]) => (
+          {TABS.map(([id, label, Icon]) => (
             <button key={id} role="tab" aria-selected={id === 'review' ? reviewing : !reviewing && audience === id}
               onClick={() => { if (id === 'review') setReviewing(true); else { setReviewing(false); switchAudience(id); } }}
-              className={cn('min-h-10 rounded-full text-sm font-bold transition',
-                (id === 'review' ? reviewing : !reviewing && audience === id) ? 'bg-white text-brand-700 shadow dark:bg-slate-900 dark:text-brand-100' : 'text-slate-500')}>
-              {label}
+              className={cn('flex min-h-10 items-center justify-center gap-1.5 rounded-full text-sm font-bold transition-colors',
+                (id === 'review' ? reviewing : !reviewing && audience === id) ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-brand-100' : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white')}>
+              <Icon className="h-4 w-4" aria-hidden />{label}
             </button>
           ))}
         </div>
         {!reviewing && <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-          {PRESETS[audience].map((p) => (
+          {PRESETS[audience].map((p) => { const Icon = PRESET_ICONS[p.id]; return (
             <button key={p.id} onClick={() => applyPreset(p.id)} aria-pressed={filters.preset === p.id}
-              className={cn('shrink-0 rounded-2xl border px-4 py-2 text-left transition',
-                filters.preset === p.id ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900')}>
-              <div className="text-sm font-bold">{p.emoji} {p.label}</div>
-              <div className={cn('text-xs', filters.preset === p.id ? 'text-brand-100' : 'text-slate-500')}>{p.sub}</div>
+              className={cn('flex shrink-0 items-center gap-3 rounded-2xl border py-2 pl-3 pr-4 text-left transition-colors',
+                filters.preset === p.id ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white hover:border-brand-600 dark:border-slate-600 dark:bg-slate-900 dark:hover:border-brand-500')}>
+              <Icon className={cn('h-5 w-5 shrink-0', filters.preset === p.id ? 'text-white' : 'text-brand-600 dark:text-brand-500')} aria-hidden />
+              <span>
+                <span className="block text-sm font-bold">{p.label}</span>
+                <span className={cn('block text-xs', filters.preset === p.id ? 'text-brand-50' : 'text-slate-500 dark:text-slate-400')}>{p.sub}</span>
+              </span>
             </button>
-          ))}
+          ); })}
         </div>}
+       </div>
       </header>
 
       {reviewing ? (
-        <div className="px-4 pt-4 md:px-6"><KidsReview /></div>
+        <div className={cn(WRAP, 'px-4 pt-4 md:px-6')}><KidsReview /></div>
       ) : (
-        <section className={cn('grid gap-4 px-4 pt-4 md:px-6', view === 'grid' ? 'grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-6' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3')} aria-live="polite">
+        <section className={cn(WRAP, 'grid gap-4 px-4 pt-4 md:px-6', view === 'grid' ? 'grid-cols-3 gap-3 md:grid-cols-4 lg:grid-cols-6' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3')} aria-live="polite">
           {usingMock && <p className="col-span-full rounded-lg bg-amber-50 dark:bg-amber-900/20 p-2 text-xs text-amber-800 dark:text-amber-200">Demo mode: showing 10 sample films. Connect Supabase for the full catalogue.</p>}
-          {audience === 'kids' && <p className="col-span-full text-xs text-slate-500">AI tags and community votes can be wrong. Check content and preview films for your child.</p>}
+          {audience === 'kids' && <p className="col-span-full text-xs text-slate-500 dark:text-slate-400">AI tags and community votes can be wrong. Check content and preview films for your child.</p>}
           {error && <p className="col-span-full rounded-lg bg-rose-50 dark:bg-rose-900/20 p-3 text-sm text-rose-800 dark:text-rose-200">Couldn&apos;t load movies: {error}</p>}
           {movies === null && !error && <div className="col-span-full flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-brand-600" /></div>}
           {movies?.length === 0 && (
             <div className="col-span-full mx-auto w-full max-w-xl rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 p-6 text-center">
-              <SearchX className="mx-auto h-8 w-8 text-slate-400" />
-              <h2 className="mt-2 font-bold">Nothing matches on your apps</h2>
+              <SearchX className="mx-auto h-8 w-8 text-slate-400" aria-hidden />
+              <h2 className="mt-2 font-display text-lg font-bold">Nothing matches on your apps</h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Titles may not match your selected services. You could:</p>
               <ul className="mx-auto mt-2 max-w-xs list-disc pl-5 text-left text-sm text-slate-600 dark:text-slate-300">
                 <li>Add another streaming service you have</li>
@@ -178,9 +189,9 @@ export default function Home() {
               </a>
             </p>
           )}
-          <div className="col-span-full flex flex-col items-center gap-2 pt-4 text-center text-[11px] text-slate-400">
+          <div className="col-span-full flex flex-col items-center gap-2 pt-4 text-center text-[11px] text-slate-500 dark:text-slate-400">
             <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">
-              <img src="/tmdb-logo.svg" alt="The Movie Database (TMDB)" className="h-3" />
+              <img src="/tmdb-logo.svg" alt="The Movie Database (TMDB)" width={92} height={12} className="h-3 w-auto" />
             </a>
             <p>
               Movie data and streaming availability from TMDB / JustWatch. This product uses the TMDB API but is not endorsed or certified by TMDB.

@@ -32,7 +32,7 @@ function ReviewMovieItem({ m, busy, vote }: { m: ReviewMovie; busy: boolean; vot
         )}
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-bold">{m.title} {m.release_year && `(${m.release_year})`}</p>
+        <p className="font-display text-base font-bold">{m.title} {m.release_year && `(${m.release_year})`}</p>
         <p className="text-sm text-slate-600 dark:text-slate-300">{m.advisory ?? 'No advisory available.'}</p>
         <a className="text-sm underline text-brand-700 dark:text-brand-300" href={`https://www.themoviedb.org/movie/${m.tmdb_id}`}
           target="_blank" rel="noopener noreferrer">Film details and where to watch</a>
@@ -191,14 +191,14 @@ export function KidsReview() {
           <div className="flex flex-wrap gap-2">
             <label className="sr-only" htmlFor="review-email">Email for voting</label>
             <input id="review-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)}
-              placeholder="Email for voting" className="min-h-11 flex-1 rounded-xl border bg-transparent px-3" />
+              placeholder="Email for voting" className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-600 dark:bg-slate-900" />
             <Button disabled={busy || !email.trim()} onClick={sendLink}>Send sign-in link / code</Button>
           </div>
           {otpSent && (
             <div className="flex flex-wrap gap-2">
               <label className="sr-only" htmlFor="review-otp">Verification code</label>
               <input id="review-otp" type="text" value={otp} onChange={(e) => setOtp(e.target.value)}
-                placeholder="Enter 6-8 digit code from email" className="min-h-11 flex-1 rounded-xl border bg-transparent px-3" />
+                placeholder="Enter 6-8 digit code from email" className="min-h-11 flex-1 rounded-xl border border-slate-300 bg-white px-3 dark:border-slate-600 dark:bg-slate-900" />
               <Button disabled={busy || !otp.trim()} onClick={verifyCode}>Verify code</Button>
             </div>
           )}

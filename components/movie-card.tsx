@@ -24,17 +24,17 @@ export function MovieCard({ m }: { m: MovieResult }) {
             <img src={`https://image.tmdb.org/t/p/w342${m.poster_path}`} alt={`${m.title} poster`} loading="lazy"
               className="h-full w-full object-cover" onError={() => setImgOk(false)} />
           ) : (
-            <div className="flex h-full items-center justify-center p-2 text-center text-xs font-semibold text-slate-500">{m.title}</div>
+            <div className="flex h-full items-center justify-center p-2 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">{m.title}</div>
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-base font-bold leading-tight">{m.title}</h2>
+          <h2 className="font-display text-lg font-bold leading-tight">{m.title}</h2>
           {m.review_status === 'ai_reviewed' && (
             <Badge className="mt-1 bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200">
-              <Sparkles className="h-3 w-3" />AI-reviewed · unverified
+              <Sparkles className="h-3 w-3" aria-hidden />AI-reviewed, unverified
             </Badge>
           )}
-          <p className="mt-0.5 flex items-center gap-2 text-xs text-slate-500">
+          <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs tabular-nums text-slate-500 dark:text-slate-400">
             {m.release_year}
             {m.runtime_min && <span className="flex items-center gap-0.5"><Clock className="h-3 w-3" />{m.runtime_min} min</span>}
             {m.recommended_min_age != null && <span>Ages {m.recommended_min_age}+</span>}
@@ -61,7 +61,7 @@ export function MovieCard({ m }: { m: MovieResult }) {
             )}
             {m.is_black_and_white && <span className="flex items-center gap-1"><Film className="h-3.5 w-3.5" />Black &amp; white</span>}
             {m.original_language && m.original_language !== 'en' && (
-              <span className="basis-full text-slate-500">
+              <span className="basis-full text-slate-500 dark:text-slate-400">
                 {m.subtitle_languages.length > 0
                   ? `Subtitles: ${m.subtitle_languages.map(langName).join(', ')} (confirm in the app)`
                   : 'Subtitles or dubs vary by app: check before you start.'}
@@ -88,8 +88,8 @@ export function MovieCard({ m }: { m: MovieResult }) {
         </div>
         {watch && watchUrl && (
           <a href={watchUrl} target="_blank" rel="noopener noreferrer"
-            className="mt-auto flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 font-semibold text-white active:scale-[.98]">
-            Watch on {watch.name} <ExternalLink className="h-4 w-4" />
+            className="mt-auto flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 font-semibold text-white transition hover:bg-brand-700 active:scale-[.98]">
+            Watch on {watch.name} <ExternalLink className="h-4 w-4" aria-hidden />
           </a>
         )}
       </div>

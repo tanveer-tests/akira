@@ -1,5 +1,5 @@
 'use client';
-import { Ghost, HeartOff, CloudRain, MessageSquareWarning, Rainbow, Swords, type LucideIcon } from 'lucide-react';
+import { Ghost, HeartOff, CloudRain, MessageSquareWarning, Rainbow, Swords, Film, Globe, type LucideIcon } from 'lucide-react';
 import { Sheet } from './ui/sheet';
 import { Slider } from './ui/slider';
 import { Button } from './ui/button';
@@ -14,8 +14,8 @@ const Chip = ({ on, children, onClick }: { on: boolean; children: React.ReactNod
     onClick={onClick}
     aria-pressed={on}
     className={cn(
-      'min-h-10 rounded-full border px-4 text-sm font-medium transition',
-      on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200',
+      'min-h-10 rounded-full border px-4 text-sm font-medium transition-colors',
+      on ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-brand-600 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-500',
     )}
   >
     {children}
@@ -44,7 +44,7 @@ export function FilterDrawer({ open, onOpenChange, filters, setFilters, count, m
       {adults && (
         <section className="mb-8 space-y-6">
           <div>
-            <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Era</h3>
+            <h3 className="mb-3 font-display text-base font-bold text-slate-900 dark:text-slate-100">Era</h3>
             <div className="flex flex-wrap gap-2">
               {ERAS.map((e) => <Chip key={e.id} on={filters.era === e.id} onClick={() => set({ era: filters.era === e.id ? null : e.id })}>{e.label}</Chip>)}
             </div>
@@ -54,11 +54,11 @@ export function FilterDrawer({ open, onOpenChange, filters, setFilters, count, m
               className={cn('mt-3 flex min-h-11 w-full items-center justify-between rounded-xl border px-4 text-sm font-medium',
                 filters.bwOnly ? 'border-brand-600 bg-brand-50 dark:bg-brand-700/20' : 'border-slate-300 dark:border-slate-600')}
             >
-              <span>🎞️ Black &amp; white films only</span><span className="text-xs text-slate-500">{filters.bwOnly ? 'On' : 'Off'}</span>
+              <span className="flex items-center gap-2"><Film className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden />Black &amp; white films only</span><span className="text-xs text-slate-500 dark:text-slate-400">{filters.bwOnly ? 'On' : 'Off'}</span>
             </button>
           </div>
           <div>
-            <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Genre</h3>
+            <h3 className="mb-3 font-display text-base font-bold text-slate-900 dark:text-slate-100">Genre</h3>
             <div className="flex flex-wrap gap-2">
               {GENRES.map((g) => <Chip key={g} on={filters.genres.includes(g)} onClick={() => set({ genres: toggle(filters.genres, g) })}>{g}</Chip>)}
             </div>
@@ -67,15 +67,15 @@ export function FilterDrawer({ open, onOpenChange, filters, setFilters, count, m
       )}
 
       <section className="mb-8">
-        <h3 className="mb-1 text-sm font-bold uppercase tracking-wide text-slate-500">Original language</h3>
-        <p className="mb-3 text-xs text-slate-500">Language is no barrier: pick any and check the card for subtitle or dub info. Leave empty for all.</p>
+        <h3 className="mb-1 font-display text-base font-bold text-slate-900 dark:text-slate-100">Original language</h3>
+        <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">Language is no barrier: pick any and check the card for subtitle or dub info. Leave empty for all.</p>
         <button
           aria-pressed={filters.skipEnglish}
           onClick={() => set({ skipEnglish: !filters.skipEnglish })}
           className={cn('mb-3 flex min-h-11 w-full items-center justify-between rounded-xl border px-4 text-sm font-medium',
             filters.skipEnglish ? 'border-brand-600 bg-brand-50 dark:bg-brand-700/20' : 'border-slate-300 dark:border-slate-600')}
         >
-          <span>🌍 Skip English-language films</span><span className="text-xs text-slate-500">{filters.skipEnglish ? 'On' : 'Off'}</span>
+          <span className="flex items-center gap-2"><Globe className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden />Skip English-language films</span><span className="text-xs text-slate-500 dark:text-slate-400">{filters.skipEnglish ? 'On' : 'Off'}</span>
         </button>
         <div className="flex flex-wrap gap-2">
           {LANGUAGES.map((l) => <Chip key={l} on={filters.languages.includes(l)} onClick={() => set({ languages: toggle(filters.languages, l) })}>{langName(l)}</Chip>)}
@@ -83,14 +83,14 @@ export function FilterDrawer({ open, onOpenChange, filters, setFilters, count, m
       </section>
 
       <section className="space-y-5">
-        <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">{adults ? 'Content advisory limits (optional)' : 'Max content level'}</h3>
+        <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">{adults ? 'Content advisory limits (optional)' : 'Max content level'}</h3>
         {CATEGORIES.map((c) => {
           const Icon = ICONS[c.icon];
           const v = filters.limits[c.key];
           return (
             <div key={c.key}>
               <div className="flex items-center justify-between text-sm">
-                <span className="flex items-center gap-2 font-medium"><Icon className="h-4 w-4 text-slate-500" />{c.label}</span>
+                <span className="flex items-center gap-2 font-medium"><Icon className="h-4 w-4 text-slate-500 dark:text-slate-400" aria-hidden />{c.label}</span>
                 <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', v === 3 ? 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-brand-100 dark:bg-brand-700/30 text-brand-700 dark:text-brand-100')}>
                   {v === 3 ? 'Any' : `Up to ${c.levels[v]}`}
                 </span>
@@ -99,7 +99,7 @@ export function FilterDrawer({ open, onOpenChange, filters, setFilters, count, m
                 min={0} max={3} step={1} value={[v]} aria-label={`${c.label} maximum`}
                 onValueChange={([n]) => set({ limits: { ...filters.limits, [c.key]: n as Severity } })}
               />
-              <div className="flex justify-between text-[10px] text-slate-400">{c.levels.map((l) => <span key={l}>{l}</span>)}</div>
+              <div className="flex justify-between text-[11px] text-slate-500 dark:text-slate-400">{c.levels.map((l) => <span key={l}>{l}</span>)}</div>
             </div>
           );
         })}
@@ -107,11 +107,11 @@ export function FilterDrawer({ open, onOpenChange, filters, setFilters, count, m
 
       <section className="mt-8">
         <div className="mb-3 flex items-center justify-between">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">{adults ? 'Themes' : 'Values to nurture'}</h3>
+          <h3 className="font-display text-base font-bold text-slate-900 dark:text-slate-100">{adults ? 'Themes' : 'Values to nurture'}</h3>
           <div className="flex rounded-full bg-slate-100 dark:bg-slate-800 p-0.5 text-xs font-semibold">
             {(['any', 'all'] as const).map((m) => (
-              <button key={m} onClick={() => set({ valuesMode: m })}
-                className={cn('rounded-full px-3 py-1', filters.valuesMode === m && 'bg-white dark:bg-slate-900 shadow')}>
+              <button key={m} onClick={() => set({ valuesMode: m })} aria-pressed={filters.valuesMode === m}
+                className={cn('min-h-8 rounded-full px-3', filters.valuesMode === m ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400')}>
                 {m === 'any' ? 'Any' : 'All'}
               </button>
             ))}
@@ -125,8 +125,8 @@ export function FilterDrawer({ open, onOpenChange, filters, setFilters, count, m
       </section>
 
       <section className="mt-8">
-        <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-slate-500">Where I watch</h3>
-        <p className="mb-3 text-xs text-slate-500">Offers are shown worldwide and may not be available in your country.</p>
+        <h3 className="mb-3 font-display text-base font-bold text-slate-900 dark:text-slate-100">Where I watch</h3>
+        <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">Offers are shown worldwide and may not be available in your country.</p>
         <div className="flex flex-wrap gap-2">
           {PROVIDERS.map((p) => (
             <Chip key={p.id} on={filters.providers.includes(p.id)} onClick={() => set({ providers: toggle(filters.providers, p.id) })}>{p.name}</Chip>
