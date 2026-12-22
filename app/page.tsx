@@ -28,6 +28,35 @@ const TABS: { id: Audience | 'review'; label: string; icon: LucideIcon }[] = [
 const PRESET_ICONS: Record<string, LucideIcon> = { gentle: Sprout, stem: FlaskConical, bio: Mountain, bw: Film, world: Globe, golden: Hourglass };
 const iconBtn = 'flex h-10 w-10 items-center justify-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white';
 
+const bar = 'rounded bg-slate-200 dark:bg-slate-700';
+
+// Placeholders shaped like the cards/tiles they stand in for, so results fill in without a layout jump.
+function Skeletons({ grid }: { grid: boolean }) {
+  return (
+    <>
+      <span className="sr-only">Loading films…</span>
+      {Array.from({ length: grid ? 12 : 6 }, (_, i) => grid ? (
+        <div key={i} aria-hidden className="motion-safe:animate-pulse">
+          <div className={cn(bar, 'aspect-[2/3] rounded-xl')} />
+          <div className={cn(bar, 'mt-2 h-3 w-4/5')} />
+          <div className={cn(bar, 'mt-1.5 h-2.5 w-1/2')} />
+        </div>
+      ) : (
+        <div key={i} aria-hidden className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-3 motion-safe:animate-pulse dark:border-slate-700 dark:bg-slate-900">
+          <div className={cn(bar, 'aspect-[2/3] w-32 shrink-0 rounded-xl lg:w-36')} />
+          <div className="flex-1 space-y-2.5 pt-1">
+            <div className={cn(bar, 'h-5 w-3/4')} />
+            <div className={cn(bar, 'h-3 w-1/2')} />
+            <div className={cn(bar, 'h-3 w-2/3')} />
+            <div className={cn(bar, 'mt-5 h-3 w-full')} />
+            <div className={cn(bar, 'h-3 w-5/6')} />
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
 export default function Home() {
   const [state, setState] = useState<State>(initial());
   const filters = state[state.audience];
@@ -154,7 +183,7 @@ export default function Home() {
           {usingMock && <p className="col-span-full rounded-lg bg-amber-50 dark:bg-amber-900/20 p-2 text-xs text-amber-800 dark:text-amber-200">Demo mode: showing 10 sample films. Connect Supabase for the full catalogue.</p>}
           {audience === 'kids' && <p className="col-span-full text-xs text-slate-500 dark:text-slate-400">AI tags and community votes can be wrong. Check content and preview films for your child.</p>}
           {error && <p className="col-span-full rounded-lg bg-rose-50 dark:bg-rose-900/20 p-3 text-sm text-rose-800 dark:text-rose-200">Couldn&apos;t load movies: {error}</p>}
-          {movies === null && !error && <div className="col-span-full flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-brand-600" /></div>}
+          {movies === null && !error && <Skeletons grid={view === 'grid'} />}
           {movies?.length === 0 && (
             <div className="col-span-full mx-auto w-full max-w-xl rounded-2xl border border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 p-6 text-center">
               <SearchX className="mx-auto h-8 w-8 text-slate-400" aria-hidden />
