@@ -2,13 +2,14 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "akira",
   "compatibility_date": "2026-11-03",
-  // Only /sb/* (Supabase proxy for networks that block supabase.co) runs the Worker; all else is static.
+  // Static files are served directly. The Worker runs only for /sb/* (Supabase proxy for networks that
+  // block supabase.co) and for misses, which it answers with an uncached 404 page (see worker/index.js).
   "main": "worker/index.js",
   "vars": { "SUPABASE_URL": "https://toonedoyyjeeubehdvks.supabase.co" },
   "assets": {
     "directory": "./out",
     "binding": "ASSETS",
-    "not_found_handling": "404-page",
+    "not_found_handling": "none",
     "run_worker_first": ["/sb/*"]
   }
 }
